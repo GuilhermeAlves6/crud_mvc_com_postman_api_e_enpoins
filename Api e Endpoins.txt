@@ -1,0 +1,120 @@
+AO INCIAR MUDE A SAÍDA PARA O FORMATO {} JSON v PARA RECEBER OS DADOS TRATADOS:
+
+
+
+Cabeçalhos (Headers)Ao selecionar JSON no passo anterior, o Postman adiciona automaticamente o cabeçalho necessário. Verifique na aba Headers se existe a seguinte chave:
+
+* Key: Content-Type
+* Value: application/json
+
+Por que usar PUT se o HTML usa POST?
+
+* No desenvolvimento Web moderno e em APIs:
+
+* POST é usado para CRIAR (seu método store).
+* PUT é usado para ATUALIZAR (seu método update).
+
+O seu código está preparado para ambos, pois ele lê o "corpo bruto" da requisição, não importando se o método é POST ou PUT, desde que os dados cheguem no formato JSON.
+
+Resumo dos testes realizados até agora:
+
+Ação                     MétodoPostman  URLBody               (raw JSON)
+Listar                   GET            /user?json            Vazio
+Buscar um                GET            /user/show/1?json     Vazio
+Criar                    POST           /user/store           {"nome": "...", "email": "..."}
+Atualizar                PUT            /user/update/1?json   {"nome": "...", "email": "..."}
+Deletar                  DELETE ou GET  /user/delete/1?json   Vazio
+
+Dica: Se o PUT retornar algum erro de "Método não permitido", tente mudar o método no Postman para POST, mas mantenha a URL /user/update/1?json. Alguns roteadores simples de PHP só aceitam POST/GET. Se funcionar com POST e não com PUT, é uma limitação do seu arquivo Router.php.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+1º Teste: Listar Usuários (GET)
+
+Este você já fez, mas vamos confirmar se os dados estão vindo no formato certo para a gente usar de referência.
+
+* Método: GET
+
+* URL: http://localhost/Mvc/public/user?json
+
+* Aba Body: none
+
+O que esperar: Um array JSON com os seus 4 usuários. Observe bem o nome das chaves (se estão em minusculas como nome e email), pois precisaremos delas para o próximo passo.
+
+
+2º Teste: Criar Usuário (POST)
+
+Agora vamos testar o seu método store.
+
+* Método: POST
+
+* URL: http://localhost/Mvc/public/user/store
+
+* Aba Body:
+
+* Selecione raw.
+
+* No canto direito, mude de Text para JSON.
+
+Cole este código (ajuste os nomes se o seu banco usar letras minúsculas):
+
+JSON
+
+{
+    "nome": "Teste Postman",
+    "email": "postman@teste.com"
+}
+
+* Clique em Send.
+
+* O que esperar: Uma resposta JSON dizendo: {"status": "sucesso", "mensagem": "Usuário criado"}.
+
+
+3º Teste: Ver um Usuário Específico (GET)
+
+Vamos testar o método show.
+
+* Método: GET
+
+* URL: http://localhost/Mvc/public/user/show/1?json
+
+* (Troque o 1 por um ID que você sabe que existe aí).
+
+* Aba Body: none
+
+* O que esperar: Apenas os dados daquele usuário específico.
+
+
+4º Teste: Para realizar uma atualização (PUT)
+
+Para realizar um PUT (atualização) no Postman para o seu controller, você precisa configurar três coisas principais: o método, a URL com o ID e o corpo da requisição com os novos dados.
+
+*Método: Selecione PUT no dropdown ao lado da URL.
+
+*URL: A URL deve conter o ID do usuário que você deseja alterar e o parâmetro ?json para receber a resposta formatada.
+
+*Exemplo: http://localhost/Mvc/public/user/update/1?json (onde 1 é o ID no seu banco Firebird).
+
+2. Configuração do Corpo (Body)
+Como o seu método update utiliza file_get_contents('php://input'), você deve enviar os dados como JSON:
+
+* Clique na aba Body.
+
+* Selecione a opção raw.
+
+* No canto direito, mude o seletor de Text para JSON.
+
+* Escreva os dados que deseja atualizar:
+
+
+{
+    "nome": "Guilherme Atualizado",
+    "email": "novoemail@teste.com"
+}
+
+5º Teste: Para realizar uma exclusão (DELETE)
+DELETE
+
+*URL: http://localhost/Mvc/public/user/delete/2?json
+
+* Aba Body: none

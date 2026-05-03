@@ -1,0 +1,32 @@
+Para criar exatamente a tabela que estamos usando no seu projeto MVC com Firebird (baseada na sua primeira imagem), você precisa de um script um pouco diferente do MySQL, já que o Firebird usa Generators e Triggers para simular o auto incremento.
+
+Aqui está o código completo para rodar no FlameRobin:
+
+1. Criar a Tabela:
+
+CREATE TABLE USER_MVC (
+    ID INTEGER NOT NULL PRIMARY KEY,
+    NOME VARCHAR(100) NOT NULL,
+    EMAIL VARCHAR(100) NOT NULL
+);
+
+2. Criar o Generator (Contador)
+
+CREATE GENERATOR GEN_USER_MVC_ID;
+SET GENERATOR GEN_USER_MVC_ID TO 0;
+
+3. Criar a Trigger (Gatilho para Auto Incrementar)
+
+SET TERM ^ ;
+CREATE TRIGGER TRG_USER_MVC_BI FOR USER_MVC
+ACTIVE BEFORE INSERT POSITION 0
+AS
+BEGIN
+    IF (NEW.ID IS NULL) THEN
+        NEW.ID = NEXT VALUE FOR GEN_USER_MVC_ID;
+END^
+SET TERM ; ^
+
+
+
+
